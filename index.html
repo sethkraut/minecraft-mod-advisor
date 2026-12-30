@@ -45,8 +45,10 @@
     <section id="plan" aria-labelledby="h-plan" hidden>
       <div class="head">
         <h2 id="h-plan"></h2>
+        <button id="pack" type="button">Download modpack</button>
         <button id="copy" type="button">Copy install list</button>
       </div>
+      <p id="pack-note" class="note" role="status"></p>
       <div id="left-out"></div>
       <div class="scroll"><table id="files">
         <thead><tr><th>Mod</th><th>Version</th><th>Why</th><th>File</th></tr></thead><tbody></tbody>
@@ -56,6 +58,7 @@
 </main>
 <footer>Compatibility comes from what mod authors declare on Modrinth. Undeclared conflicts can still happen, so test a new set on a spare world. Mods published only on CurseForge aren't listed. Not affiliated with Mojang or Modrinth.</footer>
 <script src="resolver.js"></script>
+<script src="mrpack.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

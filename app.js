@@ -1,7 +1,10 @@
 (function () {
   'use strict';
   const { rank, compareGame, isRelease, targetKey } = globalThis.Resolver;
+  const { primaryFile, pickLoader, buildIndex, packBytes } = globalThis.Mrpack;
   const API = 'https://api.modrinth.com/v2';
+  const LOADER_API = 'https://launcher-meta.modrinth.com';
+  const LOADER_PATHS = { fabric: 'fabric/v0', quilt: 'quilt/v1', forge: 'forge/v0', neoforge: 'neo/v0' };
   const STORE = 'mod-advisor';
   const LOADER_NAMES = { fabric: 'Fabric', neoforge: 'NeoForge', forge: 'Forge', quilt: 'Quilt' };
   const $ = (id) => document.getElementById(id);
@@ -15,11 +18,14 @@
 
   // ---- Modrinth ----
 
-  async function get(path, params = {}) {
+  const get = (path, params = {}) => {
     const query = new URLSearchParams(Object.entries(params)
       .map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]));
+    return getJson(`${API}${path}?${query}`);
+  };
+  async function getJson(url) {
     let res;
-    try { res = await fetch(`${API}${path}?${query}`); } catch {
+    try { res = await fetch(url); } catch {
       throw new Error("Couldn't reach Modrinth. Check your connection and try again.");
     }
     if (res.status === 404) return null;
@@ -44,8 +50,9 @@
     versions: memo(async (id) => (await get(`/project/${encodeURIComponent(id)}/version`, { include_changelog: 'false' })) || []),
     version: memo((id) => get(`/version/${encodeURIComponent(id)}`)),
   };
+  const loaderManifest = memo((loader) => getJson(`${LOADER_API}/${LOADER_PATHS[loader]}/manifest.json`));
 
-  const projects = new Map(); // id -> { id, slug, title, description, icon_url }
+  const projects = new Map(); // id -> { id, slug, title, description, icon_url, client_side, server_side }
   const remember = (p) => projects.set(p.id, p);
   async function loadProjects(ids) {
     const missing = [...new Set(ids)].filter((id) => !projects.has(id));
@@ -246,9 +253,10 @@
     $('h-plan').textContent = `Install list for ${targetName(chosen.target)}`;
     $('left-out').replaceChildren(...(chosen.leftOut.size ? [el('p', {}, 'Left out'),
       el('ul', {}, ...[...chosen.leftOut].map(([id, r]) => el('li', {}, r.id === id || r.other === id ? explain(r) : `${title(id)}: ${explain(r)}`)))] : []));
-    $('files').hidden = $('copy').hidden = !chosen.items.length;
+    $('files').hidden = $('copy').hidden = $('pack').hidden = $('pack-note').hidden = !chosen.items.length;
+    note('pack-note', PACK_HELP);
     $('files').tBodies[0].replaceChildren(...sorted(chosen).map((i) => {
-      const file = fileOf(i.version);
+      const file = primaryFile(i.version);
       return el('tr', {},
         el('td', {}, el('a', { href: page(i.id), target: '_blank', rel: 'noopener' }, title(i.id))),
         el('td', {}, i.version.version_number, ...notes(i, chosen.target).map((n) => el('div', { className: 'tag' }, n))),
@@ -257,7 +265,6 @@
     }));
   }
 
-  const fileOf = (v) => v.files.find((f) => f.primary) || v.files[0];
   const sorted = (plan) => [...plan.items].sort((a, b) => a.dependency - b.dependency || title(a.id).localeCompare(title(b.id)));
   function notes(item, target) {
     const v = item.version;
@@ -271,9 +278,32 @@
   function installList(plan) {
     const lines = sorted(plan).map((i) => {
       const extra = notes(i, plan.target);
-      return `- ${title(i.id)} ${i.version.version_number}${extra.length ? ` (${extra.join('; ')})` : ''}: ${fileOf(i.version)?.url || page(i.id)}`;
+      return `- ${title(i.id)} ${i.version.version_number}${extra.length ? ` (${extra.join('; ')})` : ''}: ${primaryFile(i.version)?.url || page(i.id)}`;
     });
     return `Minecraft ${targetName(plan.target)}\n\n${lines.join('\n')}\n`;
+  }
+
+  const PACK_HELP = 'The modpack is a .mrpack file. Import it in Prism Launcher or the Modrinth App to install the whole set, loader included.';
+
+  async function downloadPack() {
+    const plan = current();
+    const stale = () => plan !== current();
+    note('pack-note', 'Building modpack…');
+    try {
+      const manifest = await loaderManifest(plan.target.loader);
+      if (stale()) return;
+      const loader = manifest && pickLoader(manifest, plan.target.game);
+      if (!loader) throw new Error(`Couldn't find a ${LOADER_NAMES[plan.target.loader]} version for Minecraft ${plan.target.game}.`);
+      const index = buildIndex(plan, loader, (id) => projects.get(id), `Mod plan ${targetName(plan.target)}`);
+      const url = URL.createObjectURL(new Blob([packBytes(index)], { type: 'application/x-modrinth-modpack+zip' }));
+      el('a', { href: url, download: `mod-plan-${plan.key}.mrpack` }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      const extra = plan.items.flatMap((i) => i.external);
+      note('pack-note', `Downloaded with ${LOADER_NAMES[plan.target.loader]} ${loader} and ${index.files.length} mods. ${
+        extra.length ? `Add ${extra.join(', ')} yourself; it isn't on Modrinth.` : 'Import it in Prism Launcher or the Modrinth App.'}`);
+    } catch (e) {
+      if (!stale()) note('pack-note', e.message, downloadPack);
+    }
   }
 
   async function copy(button, text) {
@@ -306,6 +336,7 @@
     copy($('share'), `${location.href.split('#')[0]}#${encode()}`);
   });
   $('copy').addEventListener('click', () => copy($('copy'), installList(current())));
+  $('pack').addEventListener('click', downloadPack);
   addEventListener('hashchange', start);
 
   function start() {

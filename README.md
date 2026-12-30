@@ -15,6 +15,9 @@ internet access to read mod data from [Modrinth](https://modrinth.com).
 2. Compare the columns under **What works together**, or fix the Minecraft version or loader.
 3. Pick a column for its install list, with download links and anything left out and why.
 
+4. **Download modpack** saves the set as a `.mrpack` file. Import it in Prism Launcher
+   or the Modrinth App to install the loader and every mod at once.
+
 Your plan is saved in the browser. **Copy link to this plan** makes a shareable
 link when the page is hosted (GitHub Pages works as is).
 
@@ -33,5 +36,5 @@ happen, and mods published only on CurseForge aren't covered.
 
 ## Develop
 
-`resolver.js` holds the compatibility logic, `app.js` the page. Run the resolver
-tests with `npm test` (Node 20 or later, no dependencies).
+`resolver.js` holds the compatibility logic, `mrpack.js` the modpack export and
+`app.js` the page. Run the tests with `npm test` (Node 20 or later, no dependencies).
