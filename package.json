@@ -1,0 +1,8 @@
+{
+  "name": "minecraft-mod-advisor",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  }
+}

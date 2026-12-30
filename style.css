@@ -1,0 +1,68 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #10201f);
+  --ink: light-dark(#122524, #e6f0ee);
+  --dim: light-dark(#4b6360, #a3bab6);
+  --line: light-dark(#c9d8d5, #2e4643);
+  --field: light-dark(#eaf3f1, #1a302e);
+  --band: light-dark(#1d5c55, #17443f);
+  --accent: light-dark(#a8481f, #f09a6c);
+  --on-accent: light-dark(#fff, #26110a);
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+header { background: var(--band); color: #fff; padding: 28px max(4vw, 16px); }
+h1 { margin: 0; font-size: 36px; line-height: 1.05; }
+header p { margin: 8px 0 0; max-width: 65ch; }
+h2 { margin: 0; font-size: 21px; line-height: 1.2; }
+main { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); max-width: 1400px; }
+.side { background: var(--field); padding: 24px 20px 24px max(4vw, 16px); }
+.work { padding: 24px max(4vw, 16px) 24px 28px; display: grid; gap: 36px; align-content: start; }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.head h2 { flex: 1 1 auto; }
+.note { margin: 6px 0 10px; color: var(--dim); font-size: 14px; }
+.note.error { color: var(--accent); font-weight: 600; }
+button, select, input { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; min-height: 44px; padding: 6px 12px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+input { width: 100%; margin-top: 12px; }
+a { color: var(--accent); }
+.mods { list-style: none; margin: 0; padding: 0; }
+.mods li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.mods img, .blank { width: 40px; height: 40px; flex: none; image-rendering: pixelated; background: var(--line); border-radius: 3px; }
+.mods .text { flex: 1; }
+.mods .text a { color: inherit; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.mods .text a:hover { text-decoration: underline; }
+.mods .text span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.35; color: var(--dim); }
+#mine { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); column-gap: 28px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+#matrix { width: auto; }
+#matrix th:first-child { min-width: 130px; max-width: 220px; font-weight: 500; }
+#matrix thead th { padding: 0 3px 6px; vertical-align: bottom; }
+#matrix thead button { display: block; width: 100%; padding: 6px 10px; line-height: 1.25; white-space: nowrap; font-size: 14px; }
+#matrix thead button b { display: block; font-size: 16px; }
+#matrix thead button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+#matrix td { text-align: center; font-size: 14px; }
+#matrix td.no { background: var(--field); color: var(--accent); font-weight: 600; }
+#matrix .on { box-shadow: inset 2px 0 var(--accent), inset -2px 0 var(--accent); }
+.busy { opacity: .5; }
+#files td { overflow-wrap: anywhere; }
+.tag { font-size: 13px; color: var(--accent); font-weight: 600; }
+#left-out:not(:empty) { background: var(--field); padding: 12px 16px; margin: 12px 0; }
+#left-out p { margin: 0; font-weight: 600; }
+#left-out ul { margin: 4px 0 0; padding-left: 20px; }
+footer { padding: 20px max(4vw, 16px); background: var(--field); color: var(--dim); font-size: 14px; }
+@media (max-width: 860px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .side, .work { padding-inline: 16px; }
+  .side .mods { max-height: 330px; overflow-y: auto; }
+}
+@media (max-width: 600px) {
+  #files thead { display: none; }
+  #files tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  #files td { display: block; border: 0; padding: 2px 0; }
+}

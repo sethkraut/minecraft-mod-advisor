@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Minecraft mod advisor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Mod advisor</h1>
+  <p>Pick the mods you want. See which Minecraft version and loader runs the most of them, and exactly which files to install.</p>
+</header>
+<main>
+  <div class="side">
+    <section aria-labelledby="h-find">
+      <h2 id="h-find">Find mods</h2>
+      <input id="search" type="search" placeholder="Search Modrinth" aria-label="Search mods" autocomplete="off">
+      <p id="search-note" class="note" role="status"></p>
+      <ul id="results" class="mods"></ul>
+    </section>
+  </div>
+  <div class="work">
+    <section aria-labelledby="h-mine">
+      <div class="head">
+        <h2 id="h-mine">Your mods</h2>
+        <button id="share" type="button">Copy link to this plan</button>
+        <button id="clear" type="button">Clear all</button>
+      </div>
+      <p class="note">When mods can't all run together, must-haves win over nice-to-haves.</p>
+      <ul id="mine" class="mods"></ul>
+    </section>
+    <section aria-labelledby="h-fit">
+      <div class="head">
+        <h2 id="h-fit">What works together</h2>
+        <label>Minecraft <select id="game"></select></label>
+        <label>Loader <select id="loader">
+          <option value="">Any</option><option value="fabric">Fabric</option><option value="neoforge">NeoForge</option>
+          <option value="forge">Forge</option><option value="quilt">Quilt</option>
+        </select></label>
+      </div>
+      <p id="fit-note" class="note" role="status"></p>
+      <div class="scroll"><table id="matrix"></table></div>
+    </section>
+    <section id="plan" aria-labelledby="h-plan" hidden>
+      <div class="head">
+        <h2 id="h-plan"></h2>
+        <button id="copy" type="button">Copy install list</button>
+      </div>
+      <div id="left-out"></div>
+      <div class="scroll"><table id="files">
+        <thead><tr><th>Mod</th><th>Version</th><th>Why</th><th>File</th></tr></thead><tbody></tbody>
+      </table></div>
+    </section>
+  </div>
+</main>
+<footer>Compatibility comes from what mod authors declare on Modrinth. Undeclared conflicts can still happen, so test a new set on a spare world. Mods published only on CurseForge aren't listed. Not affiliated with Mojang or Modrinth.</footer>
+<script src="resolver.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
