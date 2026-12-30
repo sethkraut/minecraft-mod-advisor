@@ -5,7 +5,8 @@
   'use strict';
 
   const LOADER_KEYS = { fabric: 'fabric-loader', quilt: 'quilt-loader', forge: 'forge', neoforge: 'neoforge' };
-  // In launcher manifests this pseudo-version holds loaders that suit every game version.
+  // Launcher manifests list loaders per game version, or share them: v1 manifests through
+  // named version groups, v0 ones through this pseudo-version that suits every game version.
   const ANY_GAME = '${modrinth.gameVersion}';
 
   const primaryFile = (version) => version.files.find((f) => f.primary) || version.files[0];
@@ -24,7 +25,9 @@
   function pickLoader(manifest, game) {
     const entry = manifest.gameVersions.find((g) => g.id === game);
     if (!entry) return null;
-    const shared = manifest.gameVersions.find((g) => g.id === ANY_GAME);
+    const shared = entry.versionGroup
+      ? manifest.versionGroups.find((g) => g.id === entry.versionGroup)
+      : manifest.gameVersions.find((g) => g.id === ANY_GAME);
     const ids = (entry.loaders.length ? entry.loaders : shared?.loaders || [])
       .map((l) => (l.id.startsWith(`${game}-`) ? l.id.slice(game.length + 1) : l.id));
     const unfinished = (id) => /alpha|beta|pre|rc/i.test(id);

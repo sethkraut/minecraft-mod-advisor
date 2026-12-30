@@ -20,6 +20,15 @@ test('uses the loaders shared by every game version, but only for known ones', (
   assert.equal(pickLoader(m, '9.9'), null);
 });
 
+test('uses the loaders of the version group a game version belongs to', () => {
+  const m = {
+    gameVersions: [{ ...game('1.20.1'), versionGroup: 'v1' }, { ...game('26.4'), versionGroup: 'v2' }],
+    versionGroups: [game('v1', '0.31.0-beta.6', '0.30.2'), game('v2', '0.31.0-beta.6')],
+  };
+  assert.equal(pickLoader(m, '1.20.1'), '0.30.2');
+  assert.equal(pickLoader(m, '26.4'), '0.31.0-beta.6');
+});
+
 test('falls back to a beta loader when nothing else exists', () => {
   assert.equal(pickLoader({ gameVersions: [game('26.1', '26.1.0.1-beta', '26.1.0.2-beta')] }, '26.1'), '26.1.0.2-beta');
 });
