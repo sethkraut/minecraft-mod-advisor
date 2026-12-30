@@ -16,6 +16,7 @@
   };
   const CHANNEL = { release: 0, beta: 1, alpha: 2 };
   const MAX_STEPS = 3000; // bounds backtracking on pathological inputs
+  const MAX_PLANS = 60;   // targets fully planned per ranking
 
   const isRelease = (game) => /^\d+(\.\d+)+$/.test(game);
 
@@ -153,6 +154,18 @@
     compareGame(b.target.game, a.target.game) ||
     Object.keys(LOADERS).indexOf(a.target.loader) - Object.keys(LOADERS).indexOf(b.target.loader);
 
+  // Keeps at most three plans per loader that leave out the same mods, so a run of
+  // near-identical versions doesn't hide setups that make a different trade-off.
+  function varied(plans) {
+    const count = new Map();
+    return plans.filter((p) => {
+      if (!p.leftOut.size) return true;
+      const k = [p.target.loader, ...[...p.leftOut.keys()].sort()].join(' ');
+      count.set(k, (count.get(k) || 0) + 1);
+      return count.get(k) <= 3;
+    });
+  }
+
   // Best Minecraft version + loader combinations, each with its full plan.
   async function rank(mods, source, { game = '', loader = '', limit = 8 } = {}) {
     if (!mods.length) return [];
@@ -183,14 +196,14 @@
     }).sort(byScore);
 
     const plans = [];
+    let shown = [];
     for (const bound of bounds) {
-      if (plans.length >= limit) {
-        plans.sort(byScore);
-        if (byScore(plans[limit - 1], bound) <= 0 || plans.length >= limit * 3) break;
-      }
+      if (plans.length >= MAX_PLANS) break;
+      if (shown.length === limit && byScore(shown[limit - 1], bound) <= 0) break;
       plans.push(await plan(mods, bound.target, source));
+      shown = varied(plans.sort(byScore)).slice(0, limit);
     }
-    return plans.sort(byScore).slice(0, limit);
+    return shown;
   }
 
   const api = { LOADERS, isRelease, compareGame, targetKey, buildsFor, solve, plan, rank };

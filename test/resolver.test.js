@@ -97,3 +97,10 @@ test('unsatisfiable conflicts between mods with many builds finish quickly', asy
   assert.equal(p.total, 3);
   assert.equal(p.leftOut.get('d').type, 'incompatible');
 });
+
+test('near-identical versions do not crowd out a different trade-off', async () => {
+  const recent = Array.from({ length: 12 }, (_, i) => `1.21.${i + 1}`);
+  const s = source(v('a@1', [...recent, '1.20.1'], ['fabric', 'forge']), v('b@1', recent, ['fabric']), v('c@1', ['1.20.1'], ['forge']));
+  const keys = (await rank(must('a', 'b', 'c'), s)).map((p) => p.key);
+  assert.deepEqual(keys.slice(0, 4), ['1.21.12-fabric', '1.21.11-fabric', '1.21.10-fabric', '1.20.1-forge']);
+});
